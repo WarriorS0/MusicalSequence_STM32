@@ -18,7 +18,12 @@ void init_LD2(void) {
     GPIOA_PUPDR &= 0xFFFFF3FF;
 }
 
-void init_PB(void) { /* GPIOC_MODER = ... */ }
+void init_PB(void) { // (PC13)
+    /* GPIOC_MODER = ... */ 
+    RCC_AHB1ENR |= 0x04;
+    GPIOA_MODER &= 0xF3FFFFFF;
+    GPIOA_PUPDR = (GPIOA_PUPDR & 0xF7FFFFFF) | 0x08000000 ;
+}
 
 /* Ne pas optimiser cette fonction : on dépend du nombre
  * approximatif d'instructions qu'elle exécute
@@ -58,6 +63,12 @@ char _getc(void) {
 }
 
 int main(void) {
+
+    int i;
+    init_LD2();
+    init_PB();
+
+
     printf("\e[2J\e[1;1H\r\n");
     printf("\e[01;32m*** Welcome to Nucleo F446 ! ***\e[00m\r\n");
 
@@ -69,7 +80,21 @@ int main(void) {
     printf("APB2CLK= %9lu Hz\r\n", get_APB2CLK());
     printf("\r\n");
 
-    while (1)
-        ;
+    while (1){
+
+        if((GPIOC_IDR >> 13) & 0x00000001){
+            GPIOA_BSRR = GPIO5 << 16;
+        } else {
+            GPIOA_BSRR = GPIO5;
+        }
+
+        // /* Manually: */
+        // GPIOA_BSRR = GPIO5;           /* LED on */
+        // for (i = 0; i < 1000000; i++) /* Wait a bit. */
+        //     __asm__("nop");
+        // GPIOA_BSRR = GPIO5 << 16;     /* LED off */
+        // for (i = 0; i < 1000000; i++) /* Wait a bit. */
+        //     __asm__("nop");
+    }
     return 0;
 }
