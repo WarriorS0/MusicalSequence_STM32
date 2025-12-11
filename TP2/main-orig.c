@@ -15,6 +15,8 @@
 #define USE_RAW_REGISTER 1
 #endif
 
+uint32_t cpt_systick = 0;
+
 void init_LD2(void) {
 #if USE_RAW_REGISTER
     /* on positionne ce qu'il faut dans les différents
@@ -139,7 +141,7 @@ void systick_init(uint32_t freq) {
  * paragraphe "Exception Entry & Exit" de
  * https://interrupt.memfault.com/blog/arm-cortex-m-exceptions-and-nvic
  */
-// __attribute__((interrupt))
+__attribute__((interrupt))
 void sys_tick_handler() {
     /* Le fait de définir cette fonction suffit pour
      * qu'elle soit utilisée comme traitant,
@@ -147,6 +149,14 @@ void sys_tick_handler() {
      * pour plus de détails.
      */
     /* ... */
+    
+    if(cpt_systick % 1000 == 0){
+        GPIOA_BSRR = GPIO5; // LED ON
+    }
+    if(cpt_systick % 1000 == 500){
+        GPIOA_BSRR = GPIO5 << 16; // LED OFF
+    }
+    cpt_systick++;
 }
 
 void _putc(const char c) {
@@ -212,8 +222,9 @@ int main(void) {
     printf("\r\n");
 
     init_LD2();
+    systick_init(1000);
 
     while (1)
-        ;
+        //sys_tick_handler();
     return 0;
 }
