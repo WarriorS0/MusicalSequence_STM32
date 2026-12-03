@@ -1,5 +1,5 @@
-# Rapport Projet STM32 
-### Achille Blanc--Mounier - Thibaut Espi 
+# Projet STM32
+### Année 3 Polytech Grenoble
 
 ## Utilisation 
 L'utilisateur branche la carte, équipée d'une carte fille, et lance **GTKTerm**. 
